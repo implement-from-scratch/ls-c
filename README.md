@@ -1,142 +1,53 @@
-# [System Name]
+# ls-c
 
-[Brief 1-sentence summary of what this system does.]
+A from scratch implementation of the Unix ls command in pure C.
 
-## Architecture Overview
+## What This Is
 
-[High-level description of the system components. Explain the main modules, their responsibilities, and how they interact with each other.]
+This is an educational implementation of ls that demonstrates filesystem operations, directory traversal, and Unix metadata handling. Built as part of the implement-from-scratch project.
 
-## Memory Layout
+## Building
 
-[This is a mandatory section. Use a text-based diagram (ASCII) to show:
-- Pointer relationships
-- Data structure padding
-- Segment usage (stack, heap, etc.)
-- Memory alignment considerations
-
-Example format:
-```
-+------------------+
-| Stack Frame      |
-| - local vars     |
-| - return addr    |
-+------------------+
-| Heap             |
-| - malloc'd data  |
-+------------------+
-```
-]
-
-## How it Works
-
-[Step-by-step walkthrough of the primary logic flow. For example:
-- "From Socket Listen to Request Handle"
-- "From Input Parsing to Output Generation"
-- "From Memory Allocation to Deallocation"
-
-Break down the flow into clear, numbered steps that explain the educational core of the system.]
-
-## Development Setup
-
-### Prerequisites
-- GCC/Clang compiler
-- Make
-- CMake (optional)
-- Rust toolchain (if applicable)
-- Testing frameworks (CUnit, Check, Google Test)
-
-### Quick Start
 ```bash
-# Clone the repository
-git clone <repo-url>
-cd <repo-name>
-
-# Build the project
-make build
-
-# Run tests
-make test
-
-# Format code
-make format
-
-# Run static analysis
-make lint
+make
 ```
 
-## Development Workflow
+## Running
 
-### Before Committing
 ```bash
-# Run the full check suite
-make check
+./ls [options] [directory]
 ```
 
-This will run:
-1. Code formatting check
-2. Static analysis (clang-tidy)
-3. Build
-4. All tests
+## Options
 
-### Code Style
-This project follows the [coding style](.clang-format) enforced by clang-format.
-Run `make format` before committing.
+- `-l`    long format
+- `-a`    show hidden files
+- `-R`    recursive
+- `-t`    sort by modification time
+- `-r`    reverse sort
+- `-h`    human readable sizes
 
-### Pull Request Process
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes
-4. Run `make check` to ensure all checks pass
-5. Commit your changes (`git commit -m 'Add amazing feature'`)
-6. Push to the branch (`git push origin feature/amazing-feature`)
-7. Open a Pull Request
+## Learning Path
 
-All PRs require:
-- Approval from @mohitmishra786
-- All CI checks to pass
-- Code coverage maintained or improved
+Work through the documentation in order:
+1. Understanding Filesystems
+2. Stat and Metadata  
+3. Directory Traversal
+4. Formatting Output
+5. Sorting Algorithms
+6. Permissions and Modes
+7. Advanced Features
+
+## Architecture
+
+The project is modularized into four core components: `dir_ops` for traversal logic, `file_info` for metadata extraction, `sorting` for ordering logic, and `formatting` for presentation. The `main` module orchestrates these components, parsing arguments and managing the program flow.
 
 ## Testing
 
-### Running Tests
 ```bash
-# Run all tests
 make test
-
-# Run specific test suites
-make test-unit           # Unit tests only
-make test-integration    # Integration tests only
-make test-functional     # Functional tests only
-
-# Run with memory leak detection
-make valgrind
-
-# Generate coverage report
-make coverage
 ```
 
-## Continuous Integration
+## License
 
-This project uses GitHub Actions for CI/CD with the following checks:
-- Code formatting (clang-format)
-- Static analysis (clang-tidy, cppcheck)
-- Multi-compiler builds (GCC, Clang)
-- Multi-platform testing (Linux, macOS)
-- Sanitizer tests (AddressSanitizer, UndefinedBehaviorSanitizer)
-- Code coverage reporting
-- Security scanning
-
-## Troubleshooting
-
-### Common Issues
-
-**Build fails with "command not found"**
-- Install missing dependencies: `sudo apt-get install build-essential`
-
-**Tests fail**
-- Ensure all test dependencies are installed
-- Run `make clean` and rebuild
-
-**Coverage report not generated**
-- Install lcov: `sudo apt-get install lcov`
-- Build with DEBUG=1: `make build DEBUG=1`
+MIT

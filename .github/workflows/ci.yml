@@ -1,0 +1,24 @@
+name: C CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Make
+      run: make
+
+    - name: Run Tests
+      run: make test
+
+    - name: Check for memory leaks
+      run: make debug && ./ls -R . > /dev/null

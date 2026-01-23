@@ -1,37 +1,24 @@
-# Build artifacts
-build/
+# C binaries
 *.o
-*.a
-*.so
-*.dylib
-*.exe
 *.out
+*.dSYM/
+*.dylib
+*.so
+.DS_Store
 
-# IDE files
+# Project binaries
+ls
+ls_test
+
+# Test outputs
+tests/test_basic
+tests/test_permissions
+tests/test_sorting
+
+# Editor files
 .vscode/
 .idea/
 *.swp
-*.swo
-*~
-
-# Test artifacts
-test-results/
-coverage/
-*.gcda
-*.gcno
-*.gcov
-
-# Rust
-target/
-Cargo.lock
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Compilation database
+.cache/
 compile_commands.json
-
-# Coverage
-*.info
-lcov.info
+compile_flags.txt
