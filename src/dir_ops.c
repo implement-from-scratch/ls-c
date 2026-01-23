@@ -21,7 +21,7 @@ void add_file_to_list(FileList *list, FileInfo *info)
     list->files[list->count++] = info;
 }
 
-static void process_directory_entry(const char *path, struct dirent *entry, FileList *list)
+static void process_directory_entry(const char *path, const struct dirent *entry, FileList *list)
 {
     // Construct full path for lstat
     // Be careful with buffer sizes.
