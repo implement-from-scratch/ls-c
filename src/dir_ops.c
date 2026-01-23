@@ -9,7 +9,11 @@ void add_file_to_list(FileList *list, FileInfo *info)
 {
     if (list->count >= list->capacity) {
         size_t new_cap = list->capacity == 0 ? 16 : list->capacity * 2;
-        list->files = realloc(list->files, new_cap * sizeof(FileInfo *));
+        FileInfo **new_files = (FileInfo **)realloc(list->files, new_cap * sizeof(FileInfo *));
+        if (!new_files) {
+            return;
+        }
+        list->files = new_files;
         list->capacity = new_cap;
     }
     list->files[list->count++] = info;
@@ -23,8 +27,8 @@ FileList *read_directory(const char *path, bool show_hidden)
         return NULL;
     }
 
-    FileList *list = calloc(1, sizeof(FileList));
-    const struct dirent *entry;
+    FileList *list = (FileList *)calloc(1, sizeof(FileList));
+    const struct dirent *entry = NULL;
 
     while ((entry = readdir(dir)) != NULL) {
         if (!show_hidden && entry->d_name[0] == '.') {
@@ -62,6 +66,6 @@ void free_file_list(FileList *list)
     for (size_t i = 0; i < list->count; i++) {
         free_file_info(list->files[i]);
     }
-    free(list->files);
-    free(list);
+    free((void *)list->files);
+    free((void *)list);
 }
