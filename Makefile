@@ -11,6 +11,8 @@ SANITIZE_FLAGS = -fsanitize=address -g
 
 all: $(TARGET)
 
+build: all
+
 $(TARGET): $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $^
 
