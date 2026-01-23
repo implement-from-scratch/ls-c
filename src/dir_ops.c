@@ -21,15 +21,39 @@ void add_file_to_list(FileList *list, FileInfo *info)
     list->files[list->count++] = info;
 }
 
+static void process_directory_entry(const char *path, struct dirent *entry, FileList *list)
+{
+    // Construct full path for lstat
+    // Be careful with buffer sizes.
+    size_t path_len = strlen(path);
+    size_t name_len = strlen(entry->d_name);
+    char *full_path = (char *)malloc(path_len + name_len + 2);
+
+    if (full_path) {
+        // Handle trailing slash in path if user provided "dir/"
+        if (path[path_len - 1] == '/') {
+            sprintf(full_path, "%s%s", path, entry->d_name);
+        } else {
+            sprintf(full_path, "%s/%s", path, entry->d_name);
+        }
+
+        FileInfo *info = create_file_info(full_path, entry->d_name);
+        if (info) {
+            add_file_to_list(list, info);
+        }
+        free((void *)full_path);
+    }
+}
+
 FileList *read_directory(const char *path, bool show_hidden)
 {
-    struct dirent **namelist;
+    struct dirent **namelist = NULL;
     // scandir is generally preferred over readdir for thread safety considerations
     // as it allocates the list. Using default alphasort or NULL (no sort)
     // depending on requirements. ls-c sorts later, so NULL is fine.
     // However, scandir returning a list simplifies memory management of dirents.
-    int n = scandir(path, &namelist, NULL, NULL);
-    if (n < 0) {
+    int entry_count = scandir(path, &namelist, NULL, NULL);
+    if (entry_count < 0) {
         perror(path);
         return NULL;
     }
@@ -37,53 +61,34 @@ FileList *read_directory(const char *path, bool show_hidden)
     FileList *list = (FileList *)calloc(1, sizeof(FileList));
     if (!list) {
         // Free namelist if allocation fails
-        for (int i = 0; i < n; i++) {
-            free(namelist[i]);
+        for (int i = 0; i < entry_count; i++) {
+            free((void *)namelist[i]);
         }
-        free(namelist);
+        free((void *)namelist);
         return NULL;
     }
 
     // Optimization: Pre-allocate list capacity
-    if (n > 0) {
-        list->files = (FileInfo **)malloc((size_t)n * sizeof(FileInfo *));
+    if (entry_count > 0) {
+        list->files = (FileInfo **)malloc((size_t)entry_count * sizeof(FileInfo *));
         if (list->files) {
-            list->capacity = (size_t)n;
+            list->capacity = (size_t)entry_count;
         }
     }
 
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < entry_count; i++) {
         struct dirent *entry = namelist[i];
 
         // Skip hidden files if not requested
         if (!show_hidden && entry->d_name[0] == '.') {
-            free(entry);
+            free((void *)entry);
             continue;
         }
 
-        // Construct full path for lstat
-        // Be careful with buffer sizes.
-        size_t path_len = strlen(path);
-        size_t name_len = strlen(entry->d_name);
-        char *full_path = (char *)malloc(path_len + name_len + 2);
-
-        if (full_path) {
-            // Handle trailing slash in path if user provided "dir/"
-            if (path[path_len - 1] == '/') {
-                sprintf(full_path, "%s%s", path, entry->d_name);
-            } else {
-                sprintf(full_path, "%s/%s", path, entry->d_name);
-            }
-
-            FileInfo *info = create_file_info(full_path, entry->d_name);
-            if (info) {
-                add_file_to_list(list, info);
-            }
-            free(full_path);
-        }
-        free(entry);
+        process_directory_entry(path, entry, list);
+        free((void *)entry);
     }
-    free(namelist);
+    free((void *)namelist);
 
     return list;
 }
