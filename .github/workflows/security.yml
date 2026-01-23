@@ -34,9 +34,9 @@ jobs:
       
       - name: Run OWASP Dependency Check
         run: |
-          wget https://github.com/jeremylong/DependencyCheck/releases/download/v8.4.0/dependency-check-8.4.0-release.zip
-          unzip dependency-check-8.4.0-release.zip
-          ./dependency-check/bin/dependency-check.sh --scan . --format HTML --out build/dependency-check-report
+          wget https://github.com/jeremylong/DependencyCheck/releases/download/v12.1.0/dependency-check-12.1.0-release.zip
+          unzip dependency-check-12.1.0-release.zip
+          ./dependency-check/bin/dependency-check.sh --scan . --format HTML --out build/dependency-check-report --nvdApiKey ${{ secrets.NVD_API_KEY }} || ./dependency-check/bin/dependency-check.sh --scan . --format HTML --out build/dependency-check-report
       
       - name: Upload Report
         uses: actions/upload-artifact@v4

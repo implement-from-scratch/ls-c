@@ -63,6 +63,6 @@ integration-test: all
 
 coverage:
 	@echo "Coverage report..."
-	$(CC) $(CFLAGS) --coverage src/*.c tests/test_basic.c -o test_cov
+	$(CC) $(CFLAGS) --coverage src/dir_ops.c src/file_info.c src/formatting.c src/sorting.c tests/test_basic.c -o test_cov
 	./test_cov
 	@rm -f test_cov test_cov.gcda test_cov.gcno
