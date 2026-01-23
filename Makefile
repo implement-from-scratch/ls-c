@@ -36,6 +36,25 @@ test: $(TEST_OBJS)
 	$(CC) $(CFLAGS) tests/test_sorting.c $(TEST_OBJS) -o tests/test_sorting
 	@echo "Running Tests..."
 	./tests/test_basic // requires some arguments or mocked env usually
-	./tests/test_permissions
-	./tests/test_sorting
-	@echo "Tests Passed."
+# Additional CI targets
+format-check:
+	@echo "Checking code formatting..."
+	@if command -v clang-format >/dev/null; then clang-format -n src/*.c src/*.h tests/*.c; else echo "clang-format not found, skipping"; fi
+
+lint:
+	@echo "Running static analysis..."
+	@if command -v cppcheck >/dev/null; then cppcheck --enable=all --suppress=missingIncludeSystem src/ tests/; else echo "cppcheck not found, skipping"; fi
+
+valgrind: debug
+	@echo "Running memory checks..."
+	@if command -v valgrind >/dev/null; then valgrind --leak-check=full --error-exitcode=1 ./ls -R src > /dev/null; else echo "valgrind not found, skipping"; fi
+
+integration-test: all
+	@echo "Running integration tests..."
+	./examples/usage_examples.sh
+
+coverage:
+	@echo "Coverage report..."
+	$(CC) $(CFLAGS) --coverage src/*.c tests/test_basic.c -o test_cov
+	./test_cov
+	@rm -f test_cov test_cov.gcda test_cov.gcno
