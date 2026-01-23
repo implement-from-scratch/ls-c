@@ -11,9 +11,12 @@ ls
 ls_test
 
 # Test outputs
-tests/test_basic
-tests/test_permissions
-tests/test_sorting
+# Test outputs
+tests/test_*
+!tests/*.c
+test_cov
+*.gcda
+*.gcno
 
 # Editor files
 .vscode/
