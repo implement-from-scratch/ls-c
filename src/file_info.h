@@ -1,25 +1,25 @@
 #ifndef FILESYSTEM_FILE_INFO_H
 #define FILESYSTEM_FILE_INFO_H
 
+#include <stdbool.h>
 #include <sys/stat.h>
 #include <sys/types.h>
-#include <unistd.h>
-#include <stdbool.h>
 #include <time.h>
+#include <unistd.h>
 
 /**
  * structure holding all necessary metadata for a file.
- * We cache this information to avoid repeated stat calls and 
+ * We cache this information to avoid repeated stat calls and
  * to facilitate sorting.
  */
 typedef struct {
-    char *name;             // Basename of the file
-    char *path;             // Full path (relative to logic start)
-    struct stat stats;      // Raw stat data
+    char *name;              // Basename of the file
+    char *path;              // Full path (relative to logic start)
+    struct stat stats;       // Raw stat data
     char permission_str[12]; // rwxr-xr-x style string (plus null + misc)
-    char *owner_name;       // Cached owner name
-    char *group_name;       // Cached group name
-    char *link_target;      // If symlink, where it points (NULL otherwise)
+    char *owner_name;        // Cached owner name
+    char *group_name;        // Cached group name
+    char *link_target;       // If symlink, where it points (NULL otherwise)
     bool is_hidden;
 } FileInfo;
 

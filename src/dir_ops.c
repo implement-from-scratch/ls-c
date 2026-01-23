@@ -24,7 +24,7 @@ FileList *read_directory(const char *path, bool show_hidden)
     }
 
     FileList *list = calloc(1, sizeof(FileList));
-    struct dirent *entry;
+    const struct dirent *entry;
 
     while ((entry = readdir(dir)) != NULL) {
         if (!show_hidden && entry->d_name[0] == '.') {

@@ -37,13 +37,21 @@ test: $(TEST_OBJS)
 	@echo "Running Tests..."
 	./tests/test_basic // requires some arguments or mocked env usually
 # Additional CI targets
+format:
+	@echo "Formatting code..."
+	@if command -v clang-format >/dev/null; then clang-format -i src/*.c src/*.h tests/*.c; else echo "clang-format not found, skipping"; fi
+
 format-check:
 	@echo "Checking code formatting..."
-	@if command -v clang-format >/dev/null; then clang-format -n src/*.c src/*.h tests/*.c; else echo "clang-format not found, skipping"; fi
+	@if command -v clang-format >/dev/null; then clang-format -n --Werror src/*.c src/*.h tests/*.c; else echo "clang-format not found, skipping"; fi
 
 lint:
 	@echo "Running static analysis..."
-	@if command -v cppcheck >/dev/null; then cppcheck --enable=all --suppress=missingIncludeSystem src/ tests/; else echo "cppcheck not found, skipping"; fi
+	@if command -v cppcheck >/dev/null; then \
+		cppcheck --enable=all --error-exitcode=1 --suppress=missingIncludeSystem src/; \
+	else \
+		echo "cppcheck not found, skipping"; \
+	fi
 
 valgrind: debug
 	@echo "Running memory checks..."

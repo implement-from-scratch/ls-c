@@ -84,7 +84,7 @@ FileInfo *create_file_info(const char *path, const char *name)
     }
 
     // Fetch user name
-    struct passwd *pw = getpwuid(info->stats.st_uid);
+    const struct passwd *pw = getpwuid(info->stats.st_uid);
     if (pw) {
         info->owner_name = strdup(pw->pw_name);
     } else {
@@ -95,7 +95,7 @@ FileInfo *create_file_info(const char *path, const char *name)
     }
 
     // Fetch group name
-    struct group *gr = getgrgid(info->stats.st_gid);
+    const struct group *gr = getgrgid(info->stats.st_gid);
     if (gr) {
         info->group_name = strdup(gr->gr_name);
     } else {

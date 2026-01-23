@@ -112,7 +112,7 @@ static void print_long_format(FileList *list, const LsOptions *options)
 
         // Format time: "Mmm dd HH:MM" usually
         // If older than 6 months, usually "Mmm dd  YYYY"
-        struct tm *tm_info = localtime(&f->stats.st_mtime);
+        const struct tm *tm_info = localtime(&f->stats.st_mtime);
         strftime(time_buf, sizeof(time_buf), "%b %d %H:%M", tm_info);
 
         char size_buf[32];
@@ -183,7 +183,7 @@ static void print_grid_format(FileList *list)
         for (int c = 0; c < cols; c++) {
             int idx = c * rows + r;
             if (idx < (int)list->count) {
-                FileInfo *f = list->files[idx];
+                const FileInfo *f = list->files[idx];
                 const char *color = use_color ? get_color(f) : "";
                 const char *reset = use_color ? CLR_RESET : "";
 
