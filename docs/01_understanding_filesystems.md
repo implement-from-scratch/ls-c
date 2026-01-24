@@ -34,7 +34,7 @@ When you type `ls`, you aren't asking the computer to "show me the files." You a
 
 ## Just a Big Map
 
-This design—separating the identity of the file (inode) from its label (filename)—is one of the most brilliant decisions in Unix history.
+This design, separating the identity of the file (inode) from its label (filename), is one of the most brilliant decisions in Unix history.
 
 Dennis Ritchie and Ken Thompson designed it this way for flexibility. Because of this split, we can do things like have multiple names for the same file.
 
@@ -80,9 +80,9 @@ The kernel gives us tools to peek at these maps.
 
 And once we have an entry (a name + an inode number), we can ask the kernel for the details of that inode using `stat`.
 
-It sounds simple, and effectively it is. But the devil is in the details—handling hidden files (names starting with `.`), recursing into subdirectories (finding a directory entry and jumping into it), and making it readable.
+It sounds simple, and effectively it is. But the devil is in the details: handling hidden files (names starting with `.`), recursing into subdirectories (finding a directory entry and jumping into it), and making it readable.
 
-> "A file system is a set of named objects, called files, and a set of operations that can be performed on those objects." — *The UNIX Time-Sharing System*, D.M. Ritchie and K. Thompson.
+> "A file system is a set of named objects, called files, and a set of operations that can be performed on those objects.", *The UNIX Time-Sharing System*, D.M. Ritchie and K. Thompson.
 
 They kept it simple. We should too.
 

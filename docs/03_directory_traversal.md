@@ -34,7 +34,7 @@ Unless we pass the `-a` flag (show all), we usually want to skip entries that st
 
 ## Recursion: Down the Rabbit Hole
 
-Things get interesting with `-R`. When we encounter a directory, we don't just print it—we need to pause, go inside, and list *that* directory too.
+Things get interesting with `-R`. When we encounter a directory, we don't just print it, we need to pause, go inside, and list *that* directory too.
 
 This is a classic recursive problem.
 

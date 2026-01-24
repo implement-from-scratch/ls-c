@@ -103,6 +103,6 @@ struct FileInfo {
 
 This separation ensures our code stays sane. First gather data, then format it.
 
-> "The only way to learn a new programming language is by writing programs in it." — *The C Programming Language*, Kernighan and Ritchie.
+> "The only way to learn a new programming language is by writing programs in it.", *The C Programming Language*, Kernighan and Ritchie.
 
 We are writing C. We are close to the metal. It's time to traverse some directories.

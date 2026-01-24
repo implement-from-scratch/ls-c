@@ -6,7 +6,7 @@ Humans like alphabetical order. Or sometimes, they want to see what changed most
 
 ## Qsort
 
-We don't need to invent a sorting algorithm (unless you really want to implement Merge Sort for fun). The C standard library gives us `qsort` — Quick Sort.
+We don't need to invent a sorting algorithm (unless you really want to implement Merge Sort for fun). The C standard library gives us `qsort`, which is Quick Sort.
 
 ```c
 void qsort(void *base, size_t nmemb, size_t size,

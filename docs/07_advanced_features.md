@@ -44,7 +44,7 @@ For this project, we assume filenames are generally sane, but it's a good edge c
 We've built a tool that interacts with the kernel, manages memory, formats complex data, and handles user recursion.
 You've moved from "using magic incantations" to "understanding the machinery".
 
-> "Unix is simple. It just takes a genius to understand its simplicity." — *Dennis Ritchie*.
+> "Unix is simple. It just takes a genius to understand its simplicity.", *Dennis Ritchie*.
 
 (Though happily, it doesn't actually take a genius. It just takes reading the manual and writing the code.)
 
