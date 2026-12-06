@@ -4,8 +4,6 @@
 
 A precision-engineered, from-scratch implementation of the Unix `ls` command in pure C. Built with a focus on systems programming excellence, modular architecture, and deep filesystem introspection.
 
----
-
 ## The Philosophy
 
 Modern command-line tools often hide the complex dance between the kernel and the user space. `ls-c` strips away the abstraction. It is designed not just to list files, but to serve as a reference implementation for how Unix metadata is extracted, buffered, and projected onto the terminal.
@@ -15,8 +13,6 @@ Modern command-line tools often hide the complex dance between the kernel and th
 - **Memory Integrity**: Verified leak-free performance via `valgrind` and AddressSanitizer.
 - **Thread-Safety Aware**: Utilizes modern primitives like `scandir` and `localtime_r` to ensure robustness in concurrent environments.
 - **Coverage Driven**: Comprehensive unit and integration test suites with CI-integrated coverage reporting.
-
----
 
 ## Architectural Blueprint
 
@@ -35,8 +31,6 @@ graph TD
     Formatting --> Columns[Dynamic Grid Calculation]
 ```
 
----
-
 ## Capabilities
 
 | Feature | Implementation | Engineering Note |
@@ -46,8 +40,6 @@ graph TD
 | **Sorting** | `-t`, `-r` | `qsort` comparators for modification time and name. |
 | **Human Readable** | `-h` | Context-aware scale selection (B, K, M, G, T). |
 | **Color Projection** | Autodetect | tty-aware ANSI styling for directories, links, and executables. |
-
----
 
 ## Technical Deep-Dives
 
@@ -60,8 +52,6 @@ The project includes an extensive educational curriculum documentation in `docs/
 5.  **[Comparator Design](docs/05_sorting_algorithms.md)**: Implementing efficient qsort-compatible comparison functions.
 6.  **[Permissions and Modes](docs/06_permissions_and_modes.md)**: Building the mode string, including setuid, setgid, and sticky bits.
 7.  **[Advanced Features](docs/07_advanced_features.md)**: Human readable sizes and macOS versus Linux differences.
-
----
 
 ## Memory Layout
 
@@ -88,8 +78,6 @@ FileList (heap)               FileInfo * array (heap)
 `free_file_list` frees each `FileInfo` (and its strings), then the pointer
 array, then the `FileList`. Sorting swaps only the pointers, never the records.
 
----
-
 ## Building and Testing
 
 Requires a C11 compiler and `make` on Linux or macOS. CI runs on Ubuntu.
@@ -107,7 +95,5 @@ make docker-check         # check and sanitize inside the Dockerfile's image (Li
 
 Tooling: `clang-format` (see `.clang-format`), `cppcheck`, ASan/UBSan,
 `valgrind`, and `gcov` (`make coverage`).
-
----
 
 *Part of the [implement-from-scratch](https://github.com/implement-from-scratch) series.*
