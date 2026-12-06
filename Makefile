@@ -1,68 +1,91 @@
-CC = gcc
-CFLAGS = -Wall -Wextra -Werror -Isrc
-SRCS = src/main.c src/dir_ops.c src/file_info.c src/formatting.c src/sorting.c
-OBJS = $(SRCS:.c=.o)
-TARGET = ls
+CC ?= gcc
+CFLAGS ?= -O2
+CFLAGS += -std=c11 -D_DEFAULT_SOURCE -Wall -Wextra -Werror -pedantic -Isrc
+LDFLAGS ?=
 
-# Validation: Address Sanitizer
-SANITIZE_FLAGS = -fsanitize=address -g
+# SANITIZE=1 builds everything with AddressSanitizer and UBSan.
+ifeq ($(SANITIZE),1)
+CFLAGS += -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all
+LDFLAGS += -fsanitize=address,undefined
+endif
 
-.PHONY: all clean test debug
+BUILD_DIR := build
+TARGET := ls
+LIB_SRCS := src/dir_ops.c src/file_info.c src/formatting.c src/sorting.c
+LIB_OBJS := $(LIB_SRCS:src/%.c=$(BUILD_DIR)/%.o)
+MAIN_OBJ := $(BUILD_DIR)/main.o
+TEST_SRCS := $(wildcard tests/test_*.c)
+TEST_BINS := $(TEST_SRCS:tests/%.c=$(BUILD_DIR)/%)
+FORMAT_FILES := $(wildcard src/*.c src/*.h tests/*.c)
 
-all: $(TARGET)
+.PHONY: all build test test-one integration-test check format format-check lint sanitize \
+	valgrind coverage clean help
 
-build: all
+all: build
 
-$(TARGET): $(OBJS)
-	$(CC) $(CFLAGS) -o $@ $^
+build: $(TARGET)
 
-%.o: %.c
+$(TARGET): $(MAIN_OBJ) $(LIB_OBJS)
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+
+$(BUILD_DIR)/%.o: src/%.c $(wildcard src/*.h) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-clean:
-	rm -f $(OBJS) $(TARGET)
-	rm -f tests/*.o tests/test_basic tests/test_permissions tests/test_sorting
+$(BUILD_DIR)/test_%: tests/test_%.c $(LIB_OBJS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -o $@ $< $(LIB_OBJS) $(LDFLAGS)
 
-debug: CFLAGS += $(SANITIZE_FLAGS)
-debug: all
+$(BUILD_DIR):
+	mkdir -p $@
 
-# Test logic - manual compilation of test binaries linking against some src objects (but not main.o)
-# We filter out src/main.o from the objects used for testing
-TEST_OBJS = src/dir_ops.o src/file_info.o src/formatting.o src/sorting.o
+# Run every unit test. Tests are run from the project root.
+test: $(TEST_BINS)
+	@set -e; for t in $(TEST_BINS); do echo "== $$t"; ./$$t; done
+	@echo "All unit tests passed."
 
-test: $(TEST_OBJS)
-	$(CC) $(CFLAGS) tests/test_basic.c $(TEST_OBJS) -o tests/test_basic
-	$(CC) $(CFLAGS) tests/test_permissions.c $(TEST_OBJS) -o tests/test_permissions
-	$(CC) $(CFLAGS) tests/test_sorting.c $(TEST_OBJS) -o tests/test_sorting
-	@echo "Running Tests..."
-	./tests/test_basic // requires some arguments or mocked env usually
-# Additional CI targets
+# Run one unit test: make test-one T=sorting
+test-one: $(BUILD_DIR)/test_$(T)
+	./$(BUILD_DIR)/test_$(T)
+
+integration-test: $(TARGET)
+	./tests/integration.sh ./$(TARGET)
+
+check: format-check lint test integration-test
+
 format:
-	@echo "Formatting code..."
-	@if command -v clang-format >/dev/null; then clang-format -i src/*.c src/*.h tests/*.c; else echo "clang-format not found, skipping"; fi
+	clang-format -i $(FORMAT_FILES)
 
 format-check:
-	@echo "Checking code formatting..."
-	@if command -v clang-format >/dev/null; then clang-format -n --Werror src/*.c src/*.h tests/*.c; else echo "clang-format not found, skipping"; fi
+	clang-format --dry-run --Werror $(FORMAT_FILES)
 
 lint:
-	@echo "Running static analysis..."
-	@if command -v cppcheck >/dev/null; then \
-		cppcheck --enable=all --error-exitcode=1 --suppress=missingIncludeSystem src/; \
-	else \
-		echo "cppcheck not found, skipping"; \
-	fi
+	cppcheck --enable=warning,performance,portability --error-exitcode=1 --inline-suppr \
+		--suppress=missingIncludeSystem -D_DEFAULT_SOURCE -Isrc src tests
 
-valgrind: debug
-	@echo "Running memory checks..."
-	@if command -v valgrind >/dev/null; then valgrind --leak-check=full --error-exitcode=1 ./ls -R src > /dev/null; else echo "valgrind not found, skipping"; fi
+sanitize:
+	$(MAKE) clean
+	$(MAKE) SANITIZE=1 test integration-test
 
-integration-test: all
-	@echo "Running integration tests..."
-	./examples/usage_examples.sh
+valgrind: $(TARGET) $(TEST_BINS)
+	@set -e; for t in $(TEST_BINS); do \
+		valgrind --leak-check=full --errors-for-leak-kinds=definite --error-exitcode=1 -q ./$$t; \
+	done
+	valgrind --leak-check=full --errors-for-leak-kinds=definite --error-exitcode=1 -q \
+		./$(TARGET) -laR src > /dev/null
 
 coverage:
-	@echo "Coverage report..."
-	$(CC) $(CFLAGS) --coverage src/dir_ops.c src/file_info.c src/formatting.c src/sorting.c tests/test_basic.c -o test_cov
-	./test_cov
-	@rm -f test_cov test_cov.gcda test_cov.gcno
+	$(MAKE) clean
+	$(MAKE) CFLAGS="-O0 -g --coverage" LDFLAGS="--coverage" test
+	gcov -o $(BUILD_DIR) $(LIB_SRCS)
+
+clean:
+	rm -rf $(BUILD_DIR) $(TARGET) *.gcov
+
+help:
+	@echo "build             Build ./ls"
+	@echo "test              Build and run all unit tests"
+	@echo "test-one T=name   Run tests/test_<name>.c only"
+	@echo "integration-test  Run ./ls against a generated directory tree"
+	@echo "check             format-check + lint + test + integration-test"
+	@echo "sanitize          Run tests under ASan and UBSan"
+	@echo "valgrind          Run tests and ./ls under valgrind"
+	@echo "coverage          Build with --coverage, run tests, write .gcov files"

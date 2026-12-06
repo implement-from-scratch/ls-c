@@ -7,7 +7,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-static void process_path(const char *path, const LsOptions *options);
+// Returns 0 on success, 1 if the path or any entry under it could not be read.
+static int process_path(const char *path, const LsOptions *options);
 
 static void usage(const char *progname)
 {
@@ -19,6 +20,7 @@ int main(int argc, char **argv)
 {
     LsOptions options = {0};
     int opt;
+    int status = 0;
 
     while ((opt = getopt(argc, argv, "larthR")) != -1) {
         switch (opt) {
@@ -47,25 +49,28 @@ int main(int argc, char **argv)
 
     // If no args left, default to current directory "."
     if (optind == argc) {
-        process_path(".", &options);
+        status |= process_path(".", &options);
     } else {
         // Process all remaining arguments
         // If multiple paths, we usually print headers "dir:"
         bool print_prefix = (argc - optind) > 1;
 
         for (int i = optind; i < argc; i++) {
-            if (print_prefix)
+            if (print_prefix) {
                 printf("%s:\n", argv[i]);
-            process_path(argv[i], &options);
-            if (i < argc - 1)
+            }
+            status |= process_path(argv[i], &options);
+            if (i < argc - 1) {
                 printf("\n"); // Sep between args
+            }
         }
     }
 
-    return 0;
+    // Like POSIX ls, exit with a non-zero status if any operand failed.
+    return status == 0 ? EXIT_SUCCESS : 2;
 }
 
-static void process_path(const char *path, const LsOptions *options)
+static int process_path(const char *path, const LsOptions *options)
 {
     // 1. Stat the path to see if it is a directory or file
     // Note: ls -l usually lstats symlinks. If arg is a symlink to dir, ls -l lists the link.
@@ -74,7 +79,7 @@ static void process_path(const char *path, const LsOptions *options)
     struct stat st;
     if (stat(path, &st) == -1) {
         perror(path);
-        return;
+        return 1;
     }
 
     // If it's a file (or we are treating it as one)...
@@ -83,33 +88,43 @@ static void process_path(const char *path, const LsOptions *options)
         FileList *list = calloc(1, sizeof(FileList));
         FileInfo *info = create_file_info(path, path); // name is path here roughly
         // Ideally name should be basename if we wanted to be perfect
+        if (!list || !info) {
+            free(list);
+            free_file_info(info);
+            return 1;
+        }
         add_file_to_list(list, info);
         print_files(list, options);
         free_file_list(list);
-        return;
+        return 0;
     }
 
     // It's a directory
     FileList *list = read_directory(path, options->show_hidden);
-    if (!list)
-        return; // Directory op failed (permission, etc)
+    if (!list) {
+        return 1; // Directory op failed (permission, etc)
+    }
 
     sort_files(list, options);
     print_files(list, options);
+
+    int status = 0;
 
     if (options->recursive) {
         for (size_t i = 0; i < list->count; i++) {
             FileInfo *f = list->files[i];
             if (S_ISDIR(f->stats.st_mode)) {
                 // Skip . and ..
-                if (strcmp(f->name, ".") == 0 || strcmp(f->name, "..") == 0)
+                if (strcmp(f->name, ".") == 0 || strcmp(f->name, "..") == 0) {
                     continue;
+                }
 
                 printf("\n%s:\n", f->path);
-                process_path(f->path, options);
+                status |= process_path(f->path, options);
             }
         }
     }
 
     free_file_list(list);
+    return status;
 }

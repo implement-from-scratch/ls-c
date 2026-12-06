@@ -43,7 +43,7 @@ graph TD
 | :--- | :--- | :--- |
 | **Long Format** | `-l` | Detailed permission, ownership, and link resolution. |
 | **Recursion** | `-R` | Depth-first traversal with path preservation. |
-| **Intelligent Sorting** | `-t`, `-r`, `-S` | Pluggable comparators for time, size, and name. |
+| **Sorting** | `-t`, `-r` | `qsort` comparators for modification time and name. |
 | **Human Readable** | `-h` | Context-aware scale selection (B, K, M, G, T). |
 | **Color Projection** | Autodetect | tty-aware ANSI styling for directories, links, and executables. |
 
@@ -58,16 +58,54 @@ The project includes an extensive educational curriculum documentation in `docs/
 3.  **[Traversal Logic](docs/03_directory_traversal.md)**: Moving from `readdir` to `scandir` for safer discovery.
 4.  **[Formatting Theory](docs/04_formatting_output.md)**: Grid math and terminal width orchestration.
 5.  **[Comparator Design](docs/05_sorting_algorithms.md)**: Implementing efficient qsort-compatible comparison functions.
+6.  **[Permissions and Modes](docs/06_permissions_and_modes.md)**: Building the mode string, including setuid, setgid, and sticky bits.
+7.  **[Advanced Features](docs/07_advanced_features.md)**: Human readable sizes and macOS versus Linux differences.
 
 ---
 
-## Core Tooling 
+## Memory Layout
 
-Verified components of the development lifecycle:
-- **Linter**: `cppcheck` (all checks enabled, Werror)
-- **Formatter**: `clang-format` (LLVM style)
-- **Memory Check**: `valgrind` & `ASan`
-- **Coverage**: `gcov` & `lcov`
+Every directory listing is a `FileList` that owns an array of pointers to
+heap-allocated `FileInfo` records. Each `FileInfo` owns its strings.
+
+```
+FileList (heap)               FileInfo * array (heap)
++------------------+          +-----------+
+| files    --------+--------> | [0]  -----+----> FileInfo (heap)
+| count    = n     |          | [1]  -----+--+   +----------------------+
+| capacity >= n    |          | ...       |  |   | name   -> "a.txt"    |  strdup
++------------------+          +-----------+  |   | path   -> "dir/a.txt"|  strdup
+                                             |   | stats  (struct stat) |  inline
+                                             |   | permission_str[12]   |  inline
+                                             |   | owner_name -> "user" |  strdup
+                                             |   | group_name -> "staff"|  strdup
+                                             |   | link_target -> NULL  |  or strdup
+                                             |   | is_hidden            |
+                                             |   +----------------------+
+                                             +--> FileInfo ...
+```
+
+`free_file_list` frees each `FileInfo` (and its strings), then the pointer
+array, then the `FileList`. Sorting swaps only the pointers, never the records.
+
+---
+
+## Building and Testing
+
+Requires a C11 compiler and `make` on Linux or macOS. CI runs on Ubuntu.
+
+```bash
+make build                # ./ls
+make test                 # unit tests in tests/test_*.c
+make test-one T=sorting   # one unit test
+make integration-test     # run ./ls against a generated tree
+make check                # format-check, cppcheck, unit and integration tests
+make sanitize             # tests under ASan and UBSan
+make valgrind             # tests and ./ls under valgrind
+```
+
+Tooling: `clang-format` (see `.clang-format`), `cppcheck`, ASan/UBSan,
+`valgrind`, and `gcov` (`make coverage`).
 
 ---
 
