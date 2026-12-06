@@ -1,12 +1,15 @@
 CC ?= gcc
+# CFLAGS and LDFLAGS are for the user (make CFLAGS="-O0 -g"). Required flags
+# live in ALL_CFLAGS so that overriding CFLAGS does not drop them.
 CFLAGS ?= -O2
-CFLAGS += -std=c11 -D_DEFAULT_SOURCE -Wall -Wextra -Werror -pedantic -Isrc
 LDFLAGS ?=
+ALL_CFLAGS := -std=c11 -D_DEFAULT_SOURCE -Wall -Wextra -Werror -pedantic -Isrc $(CFLAGS)
+ALL_LDFLAGS := $(LDFLAGS)
 
 # SANITIZE=1 builds everything with AddressSanitizer and UBSan.
 ifeq ($(SANITIZE),1)
-CFLAGS += -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all
-LDFLAGS += -fsanitize=address,undefined
+ALL_CFLAGS += -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all
+ALL_LDFLAGS += -fsanitize=address,undefined
 endif
 
 BUILD_DIR := build
@@ -26,16 +29,15 @@ all: build
 build: $(TARGET)
 
 $(TARGET): $(MAIN_OBJ) $(LIB_OBJS)
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+	$(CC) $(ALL_CFLAGS) -o $@ $^ $(ALL_LDFLAGS)
 
-$(BUILD_DIR)/%.o: src/%.c $(wildcard src/*.h) | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -c -o $@ $<
+$(BUILD_DIR)/%.o: src/%.c $(wildcard src/*.h)
+	@mkdir -p $(@D)
+	$(CC) $(ALL_CFLAGS) -c -o $@ $<
 
-$(BUILD_DIR)/test_%: tests/test_%.c $(LIB_OBJS) | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -o $@ $< $(LIB_OBJS) $(LDFLAGS)
-
-$(BUILD_DIR):
-	mkdir -p $@
+$(BUILD_DIR)/test_%: tests/test_%.c $(LIB_OBJS)
+	@mkdir -p $(@D)
+	$(CC) $(ALL_CFLAGS) -o $@ $< $(LIB_OBJS) $(ALL_LDFLAGS)
 
 # Run every unit test. Tests are run from the project root.
 test: $(TEST_BINS)

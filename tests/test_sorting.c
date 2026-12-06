@@ -10,6 +10,10 @@
 static FileInfo *mock_file(const char *name, time_t time)
 {
     FileInfo *f = calloc(1, sizeof(FileInfo));
+    if (f == NULL) {
+        perror("calloc");
+        exit(EXIT_FAILURE);
+    }
     f->name = strdup(name);
     f->stats.st_mtime = time;
     return f;
