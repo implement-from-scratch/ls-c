@@ -8,7 +8,7 @@ Humans like alphabetical order. Or sometimes, they want to see what changed most
 
 We don't need to invent a sorting algorithm (unless you really want to implement Merge Sort for fun). The C standard library gives us `qsort`, which is Quick Sort.
 
-```c
+```c example
 void qsort(void *base, size_t nmemb, size_t size,
            int (*compar)(const void *, const void *));
 ```

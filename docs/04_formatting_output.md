@@ -16,7 +16,7 @@ To print a grid, we need to know:
 ### Step 1: Terminal Width
 The operating system can tell us the window size. We use `ioctl` (Input/Output Control).
 
-```c
+```c example
 #include <sys/ioctl.h>
 
 struct winsize w;
