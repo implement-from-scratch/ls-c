@@ -21,7 +21,7 @@ TEST_SRCS := $(wildcard tests/test_*.c)
 TEST_BINS := $(TEST_SRCS:tests/%.c=$(BUILD_DIR)/%)
 FORMAT_FILES := $(wildcard src/*.c src/*.h tests/*.c)
 
-.PHONY: all build test test-one integration-test check format format-check lint sanitize \
+.PHONY: all build test test-one integration-test check format format-check lint sanitize docker-check \
 	valgrind coverage clean help
 
 all: build
@@ -82,6 +82,14 @@ coverage:
 clean:
 	rm -rf $(BUILD_DIR) $(TARGET) *.gcov
 
+# Run `make check` and `make sanitize` inside the Dockerfile's environment
+# (Linux, same tools as CI). SYS_PTRACE lets LeakSanitizer run in a container.
+DOCKER_IMAGE := ifs-ls-dev
+docker-check:
+	docker build -t $(DOCKER_IMAGE) .
+	docker run --rm --cap-add=SYS_PTRACE -u "$$(id -u):$$(id -g)" -v "$(CURDIR)":/work \
+		$(DOCKER_IMAGE) sh -c 'make check && make sanitize'
+
 help:
 	@echo "build             Build ./ls"
 	@echo "test              Build and run all unit tests"
@@ -90,4 +98,5 @@ help:
 	@echo "check             format-check + lint + test + integration-test"
 	@echo "sanitize          Run tests under ASan and UBSan"
 	@echo "valgrind          Run tests and ./ls under valgrind"
+	@echo "docker-check      Run check and sanitize in the Dockerfile's image"
 	@echo "coverage          Build with --coverage, run tests, write .gcov files"

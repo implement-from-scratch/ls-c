@@ -102,6 +102,7 @@ make integration-test     # run ./ls against a generated tree
 make check                # format-check, cppcheck, unit and integration tests
 make sanitize             # tests under ASan and UBSan
 make valgrind             # tests and ./ls under valgrind
+make docker-check         # check and sanitize inside the Dockerfile's image (Linux, CI tools)
 ```
 
 Tooling: `clang-format` (see `.clang-format`), `cppcheck`, ASan/UBSan,
