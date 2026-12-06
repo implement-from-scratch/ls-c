@@ -1,24 +1,58 @@
-name: C CI
+name: CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [main]
   pull_request:
-    branches: [ "main" ]
+    branches: [main]
 
 jobs:
-  build:
-
+  lint:
+    name: Format and static analysis
     runs-on: ubuntu-latest
-
     steps:
-    - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y clang-format cppcheck
+      - name: clang-format
+        run: make format-check
+      - name: cppcheck
+        run: make lint
 
-    - name: Make
-      run: make
+  test:
+    name: Build and test (${{ matrix.cc }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: make build
+      - name: Unit tests
+        run: make test
+      - name: Integration tests
+        run: make integration-test
 
-    - name: Run Tests
-      run: make test
+  sanitize:
+    name: ASan and UBSan
+    runs-on: ubuntu-latest
+    env:
+      CC: clang
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test with sanitizers
+        run: make sanitize
 
-    - name: Check for memory leaks
-      run: make debug && ./ls -R . > /dev/null
+  valgrind:
+    name: Valgrind
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install valgrind
+        run: sudo apt-get update && sudo apt-get install -y valgrind
+      - name: Run under valgrind
+        run: make valgrind CFLAGS="-O0 -g"

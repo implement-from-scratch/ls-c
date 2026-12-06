@@ -3,22 +3,58 @@
 #include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <string.h>
 
-int main()
+// The tests are run from the project root, so the Makefile always exists.
+static void test_regular_file(void)
 {
-    // Need a file that definitely exists. Makefile is a good candidate.
-    FileInfo *arf = create_file_info("Makefile", "Makefile");
+    FileInfo *info = create_file_info("Makefile", "Makefile");
+    assert(info != NULL);
+    assert(info->is_hidden == false);
+    assert(S_ISREG(info->stats.st_mode));
+    assert(info->stats.st_size > 0);
+    assert(strcmp(info->name, "Makefile") == 0);
+    assert(info->owner_name != NULL);
+    assert(info->group_name != NULL);
+    assert(info->link_target == NULL);
+    assert(info->permission_str[0] == '-');
+    free_file_info(info);
+}
 
-    if (arf) {
-        printf("Successfully read Makefile metadata.\n");
-        assert(arf->is_hidden == false);
-        // Only verify it didn't crash and we got *something*
-        printf("Size: %lld\n", (long long)arf->stats.st_size);
-        free_file_info(arf);
-    } else {
-        printf("Could not read Makefile. Are you running this from project root?\n");
-        // We warn but don't fail hard if env is wrong for this specific test
-    }
+static void test_directory(void)
+{
+    FileInfo *info = create_file_info("src", "src");
+    assert(info != NULL);
+    assert(S_ISDIR(info->stats.st_mode));
+    assert(info->permission_str[0] == 'd');
+    free_file_info(info);
+}
 
+static void test_hidden_name(void)
+{
+    FileInfo *info = create_file_info(".", ".");
+    assert(info != NULL);
+    assert(info->is_hidden == true);
+    free_file_info(info);
+}
+
+static void test_missing_file(void)
+{
+    // A missing file still returns a FileInfo, with zeroed stats.
+    FileInfo *info = create_file_info("does-not-exist", "does-not-exist");
+    assert(info != NULL);
+    assert(info->stats.st_size == 0);
+    assert(info->stats.st_mode == 0);
+    free_file_info(info);
+}
+
+int main(void)
+{
+    printf("Running basic tests...\n");
+    test_regular_file();
+    test_directory();
+    test_hidden_name();
+    test_missing_file();
+    printf("Basic tests passed.\n");
     return 0;
 }

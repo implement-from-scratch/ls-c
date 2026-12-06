@@ -78,7 +78,8 @@ void format_mode_string(mode_t mode, char *str)
 
 FileInfo *create_file_info(const char *path, const char *name)
 {
-    FileInfo *info = (FileInfo *)malloc(sizeof(FileInfo));
+    // calloc so that stats is all zeros if lstat fails below.
+    FileInfo *info = (FileInfo *)calloc(1, sizeof(FileInfo));
     if (!info) {
         return NULL;
     }
@@ -104,7 +105,7 @@ FileInfo *create_file_info(const char *path, const char *name)
     } else {
         // Fallback to ID string
         char buf[32];
-        snprintf(buf, sizeof(buf), "%d", info->stats.st_uid);
+        snprintf(buf, sizeof(buf), "%u", (unsigned int)info->stats.st_uid);
         info->owner_name = strdup(buf);
     }
 
@@ -114,7 +115,7 @@ FileInfo *create_file_info(const char *path, const char *name)
         info->group_name = strdup(group_entry->gr_name);
     } else {
         char buf[32];
-        snprintf(buf, sizeof(buf), "%d", info->stats.st_gid);
+        snprintf(buf, sizeof(buf), "%u", (unsigned int)info->stats.st_gid);
         info->group_name = strdup(buf);
     }
 

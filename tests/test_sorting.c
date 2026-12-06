@@ -4,17 +4,22 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 // Mock FileInfo creation
-FileInfo *mock_file(const char *name, time_t time)
+static FileInfo *mock_file(const char *name, time_t time)
 {
     FileInfo *f = calloc(1, sizeof(FileInfo));
+    if (f == NULL) {
+        perror("calloc");
+        exit(EXIT_FAILURE);
+    }
     f->name = strdup(name);
     f->stats.st_mtime = time;
     return f;
 }
 
-void test_name_sort()
+static void test_name_sort(void)
 {
     FileList list;
     list.count = 3;
@@ -37,7 +42,7 @@ void test_name_sort()
     free(list.files);
 }
 
-void test_time_sort()
+static void test_time_sort(void)
 {
     FileList list;
     list.count = 3;
@@ -61,7 +66,7 @@ void test_time_sort()
     free(list.files);
 }
 
-int main()
+int main(void)
 {
     printf("Running sort tests...\n");
     test_name_sort();
