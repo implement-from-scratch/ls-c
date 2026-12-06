@@ -18,17 +18,33 @@ Modern command-line tools often hide the complex dance between the kernel and th
 
 The codebase is strictly modular, separating the concerns of the filesystem, the data model, and the view layer.
 
-```mermaid
-graph TD
-    Main[main.c: Orchestrator] --> Args[Argument Parsing]
-    Main --> DirOps[dir_ops.c: Traversal Engine]
-    DirOps --> Scandir[scandir: Recursive Discovery]
-    Scandir --> FileInfo[file_info.c: Metadata Extraction]
-    FileInfo --> Stat[lstat: Kernel Introspection]
-    Main --> Sorting[sorting.c: Ordering Logic]
-    Main --> Formatting[formatting.c: Presentation Layer]
-    Formatting --> Colors[ANSI Color Projection]
-    Formatting --> Columns[Dynamic Grid Calculation]
+```text
++-------------------------+
+| main.c                  |
+| parse flags, then for   |
+| each path (-R recurses) |
++-------------------------+
+             |
+             v
++-------------------------+       +-------------------------+
+| dir_ops.c               |------>| file_info.c             |
+| scandir() reads the     |       | lstat(), owner, group,  |
+| directory entries       |       | mode string             |
++-------------------------+       +-------------------------+
+             |
+             v
++-------------------------+
+| sorting.c               |
+| qsort by name or by     |
+| mtime (-t), -r reverses |
++-------------------------+
+             |
+             v
++-------------------------+
+| formatting.c            |
+| grid or -l columns,     |
+| colors, -h sizes        |
++-------------------------+
 ```
 
 ## Capabilities
