@@ -40,13 +40,19 @@ We check this using the `S_ISDIR`, `S_ISLNK`, etc. macros we met in Chapter 2.
 We check each bit mask manually.
 
 ```c
-char perms[11];
-// ... set type ...
-
-perms[1] = (mode & S_IRUSR) ? 'r' : '-';
-perms[2] = (mode & S_IWUSR) ? 'w' : '-';
-perms[3] = (mode & S_IXUSR) ? 'x' : '-';
+// User permissions
+if (mode & S_IRUSR) {
+    str[1] = 'r';
+}
+if (mode & S_IWUSR) {
+    str[2] = 'w';
+}
+if (mode & S_IXUSR) {
+    str[3] = 'x';
+}
 ```
+
+The string starts as `"----------"`, so a bit that is not set leaves its `-` in place.
 
 And repeat for Group (`S_IRGRP`...) and Other (`S_IROTH`...).
 
@@ -60,10 +66,13 @@ It gets slightly more complex.
 We need logic to handle these overrides:
 
 ```c
+// setuid
 if (mode & S_ISUID) {
-    perms[3] = (perms[3] == 'x') ? 's' : 'S'; // S if not executable
+    str[3] = (mode & S_IXUSR) ? 's' : 'S';
 }
 ```
+
+A capital `S` means the bit is set but the file is not executable, which is usually a mistake.
 
 ## Ownership
 

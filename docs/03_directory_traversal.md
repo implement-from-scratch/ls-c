@@ -16,7 +16,7 @@ The system calls for directory handling are in `<dirent.h>`. They map almost 1:1
 
 A naive implementation looks like this:
 
-```c
+```c example
 DIR *dir = opendir(".");
 struct dirent *entry;
 

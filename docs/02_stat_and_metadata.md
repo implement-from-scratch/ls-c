@@ -12,7 +12,7 @@ Enter `stat`.
 
 In C, it looks like this:
 
-```c
+```c example
 #include <sys/stat.h>
 
 struct stat file_info;
@@ -43,7 +43,7 @@ To make sense of it, we have to use bitwise masks.
 ### File Type
 The high bits of `st_mode` tell us the file type. There are macros provided to help us check them:
 
-```c
+```c example
 if (S_ISREG(file_info.st_mode))  // Is it a regular file?
 if (S_ISDIR(file_info.st_mode))  // Is it a directory?
 if (S_ISLNK(file_info.st_mode))  // Is it a symbolic link?
@@ -90,15 +90,19 @@ When specificying `ls -l`, we usually want to see the link itself (and where it 
 
 We have the theory. We know that `opendir` gives us names, and `lstat` gives us details.
 
-In the implementation, we'll need a clean way to bundle this update. Something like:
+The implementation bundles everything it learns about one file into a single struct (`src/file_info.h`):
 
 ```c
-struct FileInfo {
-    char name[256];
-    struct stat stats;
-    // maybe some pre-formatted strings for display?
-    char permissions[11]; // "drwxr-xr-x"
-};
+typedef struct {
+    char *name;              // Basename of the file
+    char *path;              // Full path (relative to logic start)
+    struct stat stats;       // Raw stat data
+    char permission_str[12]; // rwxr-xr-x style string (plus null + misc)
+    char *owner_name;        // Cached owner name
+    char *group_name;        // Cached group name
+    char *link_target;       // If symlink, where it points (NULL otherwise)
+    bool is_hidden;
+} FileInfo;
 ```
 
 This separation ensures our code stays sane. First gather data, then format it.
