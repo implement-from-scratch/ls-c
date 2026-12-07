@@ -82,8 +82,4 @@ And once we have an entry (a name + an inode number), we can ask the kernel for 
 
 It sounds simple, and effectively it is. But the devil is in the details: handling hidden files (names starting with `.`), recursing into subdirectories (finding a directory entry and jumping into it), and making it readable.
 
-> "A file system is a set of named objects, called files, and a set of operations that can be performed on those objects.", *The UNIX Time-Sharing System*, D.M. Ritchie and K. Thompson.
-
-They kept it simple. We should too.
-
 In the next chapter, we'll get our hands dirty with `stat`, the system call that lets us interrogate inodes for their secrets.
